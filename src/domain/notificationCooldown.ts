@@ -14,7 +14,8 @@ export class NotificationCooldown {
     if (lastNotifiedAt === undefined) {
       return 0;
     }
-    const elapsedMs = now - lastNotifiedAt;
+    // 同時リクエストでは now が予約時刻より前になりうるため、経過時間を 0 未満にしない
+    const elapsedMs = Math.max(0, now - lastNotifiedAt);
     const remainingMs = this.seconds * MILLISECONDS_PER_SECOND - elapsedMs;
     return remainingMs > 0 ? Math.ceil(remainingMs / MILLISECONDS_PER_SECOND) : 0;
   }

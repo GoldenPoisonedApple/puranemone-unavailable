@@ -3,7 +3,9 @@ import type { UnreachableReport } from "../domain/unreachableReport";
 
 export const NOTIFY_PATH = "/__unavailable-api/notify";
 
-export async function handleNotify(request: Request, useCase: NotifyAdministrator): Promise<Response> {
+export type IncomingRequest = Request<unknown, IncomingRequestCfProperties>;
+
+export async function handleNotify(request: IncomingRequest, useCase: NotifyAdministrator): Promise<Response> {
   if (request.method !== "POST") {
     return json(405, { status: "method_not_allowed" }, { Allow: "POST" });
   }
@@ -15,9 +17,8 @@ export async function handleNotify(request: Request, useCase: NotifyAdministrato
   return toResponse(await useCase.execute(toReport(request)));
 }
 
-function toReport(request: Request): UnreachableReport {
-  const cf = request.cf as { colo?: string; country?: string } | undefined;
-  return { reportedAt: new Date(), colo: cf?.colo, country: cf?.country };
+function toReport(request: IncomingRequest): UnreachableReport {
+  return { reportedAt: new Date(), colo: request.cf?.colo, country: request.cf?.country ?? undefined };
 }
 
 function toResponse(result: NotifyResult): Response {

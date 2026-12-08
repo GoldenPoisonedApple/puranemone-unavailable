@@ -1,5 +1,4 @@
 import type { AdminNotifier } from "../domain/adminNotifier";
-import type { NotificationCooldown } from "../domain/notificationCooldown";
 import type { NotificationGate } from "../domain/notificationGate";
 import type { OriginHealth } from "../domain/originHealth";
 import type { UnreachableReport } from "../domain/unreachableReport";
@@ -15,7 +14,6 @@ export class NotifyAdministrator {
     private readonly originHealth: OriginHealth,
     private readonly gate: NotificationGate,
     private readonly notifier: AdminNotifier,
-    private readonly cooldown: NotificationCooldown,
   ) {}
 
   // 送信中の同時押下で二重送信しないよう、送信前に予約し失敗時に取り消す
@@ -25,8 +23,7 @@ export class NotifyAdministrator {
       return { kind: "reachable" };
     }
 
-    const acquiredAt = report.reportedAt.getTime();
-    const acquisition = await this.gate.tryAcquire(acquiredAt, this.cooldown.seconds);
+    const acquisition = await this.gate.tryAcquire(report.reportedAt.getTime());
     if (!acquisition.acquired) {
       return { kind: "already_notified", retryAfterSeconds: acquisition.retryAfterSeconds };
     }
@@ -35,9 +32,9 @@ export class NotifyAdministrator {
       await this.notifier.notify(report);
     } catch (error) {
       console.error("Failed to notify administrator", error);
-      await this.gate.release(acquiredAt);
+      await this.gate.release(acquisition.reservation);
       return { kind: "failed" };
     }
-    return { kind: "notified", retryAfterSeconds: this.cooldown.seconds };
+    return { kind: "notified", retryAfterSeconds: acquisition.reservation.retryAfterSeconds };
   }
 }
