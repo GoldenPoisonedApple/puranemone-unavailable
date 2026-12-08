@@ -87,7 +87,7 @@
   function restoreCooldown() {
     const until = Number(localStorage.getItem(STORAGE_KEY));
     if (until > Date.now()) {
-      runCooldown(until, "管理人には既に通知済みです。ありがとうございます。");
+      runCooldown(until, "管理人には既に通知済みです。ありがとうございました。");
     } else {
       localStorage.removeItem(STORAGE_KEY);
     }
@@ -105,7 +105,7 @@
         setIdle();
         return;
       }
-      remaining.textContent = `通知再送信可能になるまで ${formatDuration(seconds)}`;
+      remaining.textContent = `連打防止 ${formatDuration(seconds)}`;
     };
 
     clearInterval(countdownTimer);
