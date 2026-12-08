@@ -1,0 +1,88 @@
+:root {
+  --color-text: #1a1a1a;
+  --color-sub: #2f3a47;
+  --color-accent: #976e03;
+  --color-bg: #f1efea;
+  --color-surface: #fff;
+  --color-border: #ccc;
+  --font-serif: "Noto Serif JP", "Yu Mincho", "YuMincho", "Hiragino Mincho ProN", "MS PMincho", serif;
+}
+
+html, body {
+  margin: 0;
+  min-height: 100%;
+}
+
+body {
+  min-height: 100vh;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  place-items: center;
+  font-family: var(--font-serif);
+  background: var(--color-bg);
+  color: var(--color-text);
+  letter-spacing: .08em;
+}
+
+.card {
+  width: min(640px, calc(100vw - 32px));
+  box-sizing: border-box;
+  padding: 56px 40px;
+  background: var(--color-surface);
+  border-top: 3px solid var(--color-sub);
+  text-align: center;
+}
+
+.emblem {
+  display: block;
+  margin: 0 auto 28px;
+}
+
+h1 {
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: 500;
+  color: var(--color-sub);
+}
+
+.divider {
+  width: 48px;
+  height: 1px;
+  margin: 24px auto;
+  background: var(--color-accent);
+}
+
+p {
+  margin: 8px 0;
+  line-height: 2;
+  font-size: .95rem;
+}
+
+.credit {
+  padding: 16px;
+  font-size: .75rem;
+  color: #666;
+}
+
+.credit a {
+  color: inherit;
+  text-underline-offset: 3px;
+}
+
+.credit a:hover {
+  color: var(--color-accent);
+}
+
+@media (max-width: 480px) {
+  .card {
+    padding: 40px 20px;
+  }
+
+  h1 {
+    font-size: 1.4rem;
+  }
+
+  p {
+    font-size: .875rem;
+  }
+}
