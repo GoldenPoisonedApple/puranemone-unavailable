@@ -6,6 +6,7 @@
   const LABEL_IDLE = "管理人に通知する";
   const LABEL_SENDING = "送信中…";
   const LABEL_DONE = "通知済み";
+  const LABEL_RELOAD = "再読み込み";
 
   const section = document.getElementById("notify");
   const button = document.getElementById("notify-button");
@@ -33,6 +34,8 @@
         startCooldown(body.retryAfterSeconds, "管理人に通知しました。");
       } else if (body.status === "already_notified") {
         startCooldown(body.retryAfterSeconds, "管理人には既に通知済みです。");
+      } else if (body.status === "reachable") {
+        setReachable();
       } else {
         setFailed();
       }
@@ -55,6 +58,16 @@
     setStatus("通知に失敗しました。時間をおいて再度お試しください。", "error");
   }
 
+  // 復旧済みのため通知ではなく再読み込みを促す
+  function setReachable() {
+    button.removeEventListener("click", send);
+    button.addEventListener("click", () => location.reload());
+    button.disabled = false;
+    button.textContent = LABEL_RELOAD;
+    button.removeAttribute("aria-busy");
+    setStatus("サーバーは復旧しています。ページを再読み込みしてください。", "success");
+  }
+
   function setIdle() {
     clearInterval(countdownTimer);
     localStorage.removeItem(STORAGE_KEY);
@@ -74,7 +87,7 @@
   function restoreCooldown() {
     const until = Number(localStorage.getItem(STORAGE_KEY));
     if (until > Date.now()) {
-      runCooldown(until, "管理人には既に通知済みです。");
+      runCooldown(until, "管理人には既に通知済みです。ありがとうございます。");
     } else {
       localStorage.removeItem(STORAGE_KEY);
     }
@@ -92,7 +105,7 @@
         setIdle();
         return;
       }
-      remaining.textContent = `再通知まで ${formatDuration(seconds)}`;
+      remaining.textContent = `通知再送信可能になるまで ${formatDuration(seconds)}`;
     };
 
     clearInterval(countdownTimer);

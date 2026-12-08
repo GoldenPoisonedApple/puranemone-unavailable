@@ -4,12 +4,17 @@
   "description": "server unreachable error page",
   "main": "index.js",
   "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "npm run type-check && wrangler deploy",
+    "generate-types": "wrangler types",
+    "type-check": "wrangler types && tsc",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "devDependencies": {
+    "typescript": "^7.0.2",
     "wrangler": "^4.171.1"
   }
 }

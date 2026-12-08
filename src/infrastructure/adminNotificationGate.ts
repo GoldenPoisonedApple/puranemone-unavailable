@@ -1,7 +1,6 @@
 import { DurableObject } from "cloudflare:workers";
 import { NotificationCooldown } from "../domain/notificationCooldown";
 import type { AcquireResult, NotificationGate } from "../domain/notificationGate";
-import type { Env } from "../env";
 
 const LAST_NOTIFIED_AT_KEY = "lastNotifiedAt";
 

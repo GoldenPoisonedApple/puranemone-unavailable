@@ -30,6 +30,8 @@ function toResponse(result: NotifyResult): Response {
         { status: result.kind, retryAfterSeconds: result.retryAfterSeconds },
         { "Retry-After": String(result.retryAfterSeconds) },
       );
+    case "reachable":
+      return json(409, { status: result.kind });
     case "failed":
       return json(502, { status: result.kind });
   }
