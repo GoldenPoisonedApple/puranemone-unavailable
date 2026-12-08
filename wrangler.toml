@@ -5,8 +5,13 @@ compatibility_date = "2026-12-08"
 [vars]
 RETRY_AFTER_SECONDS = "3600"
 
+[[vpc_services]]
+binding = "HOME"
+service_id = "01a2541e-0d59-74f3-a312-c34db3197b17"
+remote = true
+
 [assets]
 directory = "./public"
 binding = "ASSETS"
 not_found_handling = "single-page-application"
-run_worker_first = ["/*", "!/style.css", "!/huji.png"]
+run_worker_first = ["/*", "!/__unavailable/*"]
