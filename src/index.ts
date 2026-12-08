@@ -1,73 +1,33 @@
-const MAINTENANCE_PAGE_PATH = "/";
+import { NotifyAdministrator } from "./application/notifyAdministrator";
+import { NotificationCooldown } from "./domain/notificationCooldown";
+import { type Env, parsePositiveSeconds } from "./env";
+import { DiscordNotifier } from "./infrastructure/discordNotifier";
+import { HomeOrigin } from "./infrastructure/homeOrigin";
+import { handleNotify, NOTIFY_PATH } from "./presentation/notifyHandler";
+import { renderUnavailable } from "./presentation/unavailablePage";
+
+export { AdminNotificationGate } from "./infrastructure/adminNotificationGate";
+
 const DEFAULT_RETRY_AFTER_SECONDS = 3600;
-// Workers VPC の Bad Upstream エラーのうち、トンネルまたはサーバー停止を示すもの
-// https://developers.cloudflare.com/workers-vpc/reference/troubleshooting/#bad-upstream-errors
-const UNREACHABLE_ERROR_CODES = [
-  "destination_unavailable",
-  "connection_refused",
-  "connection_timeout",
-  "connection_terminated",
-] as const;
-// リモートバインディング経由では例外ではなく 500 の text/plain 応答として返る
-const PROXY_ERROR_PATTERN = /^ProxyError: (\w+)$/;
+const DEFAULT_NOTIFY_COOLDOWN_SECONDS = 600;
+// サイト全体で1つのクールダウンを共有する
+const NOTIFICATION_GATE_NAME = "global";
 
 export default {
   async fetch(request: Request, env: Env) {
-    try {
-      const response = await env.HOME.fetch(request);
-      if (await isUnreachableResponse(response)) {
-        await response.body?.cancel();
-        return renderUnavailable(request, env);
-      }
-      return response;
-    } catch (error) {
-      // 到達不能時はメンテナンスページへフォールバックする
-      if (isUnreachableError(error)) {
-        return renderUnavailable(request, env);
-      }
-      throw error;
+    if (new URL(request.url).pathname === NOTIFY_PATH) {
+      return handleNotify(request, createNotifyAdministrator(env));
     }
+
+    const response = await new HomeOrigin(env.HOME).forward(request);
+    return response ?? renderUnavailable(request, env.ASSETS, parsePositiveSeconds(env.RETRY_AFTER_SECONDS, DEFAULT_RETRY_AFTER_SECONDS));
   },
 } satisfies ExportedHandler<Env>;
 
-async function renderUnavailable(request: Request, env: Env): Promise<Response> {
-  const page = await env.ASSETS.fetch(new URL(MAINTENANCE_PAGE_PATH, request.url));
-
-  return new Response(request.method === "HEAD" ? null : page.body, {
-    status: 503,
-    statusText: "Service Unavailable",
-    headers: {
-      "Content-Type": "text/html; charset=utf-8",
-      "Cache-Control": "no-store",
-      "Retry-After": String(parseRetryAfter(env.RETRY_AFTER_SECONDS)),
-    },
-  });
-}
-
-function isUnreachableError(error: unknown): boolean {
-  const message = error instanceof Error ? error.message : String(error);
-  return UNREACHABLE_ERROR_CODES.some((code) => message.includes(code));
-}
-
-async function isUnreachableResponse(response: Response): Promise<boolean> {
-  if (response.status !== 500 || !response.headers.get("Content-Type")?.startsWith("text/plain")) {
-    return false;
-  }
-  const code = PROXY_ERROR_PATTERN.exec((await response.clone().text()).trim())?.[1];
-  return code !== undefined && isUnreachableCode(code);
-}
-
-function isUnreachableCode(code: string): boolean {
-  return (UNREACHABLE_ERROR_CODES as readonly string[]).includes(code);
-}
-
-function parseRetryAfter(value: string | undefined): number {
-  const seconds = Number(value);
-  return Number.isInteger(seconds) && seconds > 0 ? seconds : DEFAULT_RETRY_AFTER_SECONDS;
-}
-
-interface Env {
-  HOME: Fetcher;
-  ASSETS: Fetcher;
-  RETRY_AFTER_SECONDS?: string;
+function createNotifyAdministrator(env: Env): NotifyAdministrator {
+  return new NotifyAdministrator(
+    env.ADMIN_NOTIFICATION_GATE.getByName(NOTIFICATION_GATE_NAME),
+    new DiscordNotifier(env.DISCORD_WEBHOOK_URL),
+    NotificationCooldown.ofSeconds(parsePositiveSeconds(env.NOTIFY_COOLDOWN_SECONDS, DEFAULT_NOTIFY_COOLDOWN_SECONDS)),
+  );
 }

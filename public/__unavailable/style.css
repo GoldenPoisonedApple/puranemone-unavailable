@@ -58,6 +58,67 @@ p {
   font-size: .95rem;
 }
 
+.notify {
+  margin-top: 8px;
+}
+
+.notify-button {
+  appearance: none;
+  min-width: 240px;
+  padding: 14px 32px;
+  font: inherit;
+  font-size: .95rem;
+  letter-spacing: .16em;
+  color: var(--color-sub);
+  background: transparent;
+  border: 1px solid var(--color-sub);
+  border-radius: 0;
+  cursor: pointer;
+  transition: color .2s ease, background-color .2s ease, border-color .2s ease, opacity .2s ease;
+}
+
+.notify-button:hover:not(:disabled) {
+  color: var(--color-surface);
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+}
+
+.notify-button:focus-visible {
+  outline: 1px solid var(--color-accent);
+  outline-offset: 4px;
+}
+
+.notify-button:disabled {
+  opacity: .45;
+  cursor: default;
+}
+
+.notify-button[aria-busy="true"] {
+  cursor: progress;
+}
+
+.notify-status {
+  min-height: 2em;
+  margin: 16px 0 0;
+  font-size: .85rem;
+  color: var(--color-sub);
+}
+
+.notify-status[data-tone="success"] {
+  color: var(--color-accent);
+}
+
+.notify-status[data-tone="error"] {
+  color: #a3352b;
+}
+
+.notify-remaining {
+  margin: 0;
+  font-size: .75rem;
+  color: #666;
+  font-variant-numeric: tabular-nums;
+}
+
 .credit {
   padding: 16px;
   font-size: .75rem;
@@ -84,5 +145,16 @@ p {
 
   p {
     font-size: .875rem;
+  }
+
+  .notify-button {
+    width: 100%;
+    min-width: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .notify-button {
+    transition: none;
   }
 }

@@ -7,6 +7,7 @@
   <link rel="icon" type="image/png" href="/__unavailable/huji.png">
   <link rel="apple-touch-icon" href="/__unavailable/huji.png">
   <link rel="stylesheet" href="/__unavailable/style.css">
+  <script src="/__unavailable/notify.js" defer></script>
 </head>
 <body>
   <main class="card">
@@ -15,6 +16,12 @@
     <div class="divider" aria-hidden="true"></div>
     <p>現在、何らかの理由によりサーバーに到達できません。</p>
     <p>管理人に問い合わせてください。</p>
+    <section class="notify" id="notify" hidden>
+      <div class="divider" aria-hidden="true"></div>
+      <button type="button" class="notify-button" id="notify-button">管理人に通知する</button>
+      <p class="notify-status" id="notify-status" role="status" aria-live="polite"></p>
+      <p class="notify-remaining" id="notify-remaining"></p>
+    </section>
   </main>
   <footer class="credit">
     <small>アイコン: <a href="https://hakko-daiodo.com/" target="_blank" rel="noopener noreferrer">発光大王堂</a>様</small>

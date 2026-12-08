@@ -4,11 +4,20 @@ compatibility_date = "2026-12-08"
 
 [vars]
 RETRY_AFTER_SECONDS = "3600"
+NOTIFY_COOLDOWN_SECONDS = "600"
 
 [[vpc_services]]
 binding = "HOME"
 service_id = "01a2541e-0d59-74f3-a312-c34db3197b17"
 remote = true
+
+[[durable_objects.bindings]]
+name = "ADMIN_NOTIFICATION_GATE"
+class_name = "AdminNotificationGate"
+
+[exports.AdminNotificationGate]
+type = "durable-object"
+storage = "sqlite"
 
 [assets]
 directory = "./public"
