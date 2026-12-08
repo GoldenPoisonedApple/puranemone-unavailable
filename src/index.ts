@@ -16,7 +16,7 @@ export default {
   async fetch(request: IncomingRequest, env: Env) {
     const config = AppConfig.fromEnv(env);
     const url = new URL(request.url);
-    const homeOrigin = new HomeOrigin(env.HOME);
+    const homeOrigin = new HomeOrigin(env.HOME, config.homeScheme);
 
     if (url.pathname === NOTIFY_PATH) {
       const originHealth = new HomeOriginHealth(homeOrigin, new URL(HEALTH_PROBE_PATH, url));
